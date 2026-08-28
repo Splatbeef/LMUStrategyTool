@@ -16,7 +16,7 @@ class HomeView(ft.Container):
 
         self.version= self.repo_settings.get_by_key("Version")
         version_number = self.version.value_str
-        self.overtake_button=ft.Button(content="Overtake", url="https://www.overtake.gg/members/splatbeef.2023019/#resources")
+        self.overtake_button=ft.Button(content="Overtake", url="https://www.overtake.gg/downloads/lmu-strategy-tool.86202/")
         self.github_button=ft.Button(content="GitHub", url="https://github.com/Splatbeef/LMUStrategyTool")
         self.version_column = ft.Column([
             ft.Text(f"Version: {version_number}", size=16),
@@ -171,4 +171,4 @@ class HomeView(ft.Container):
             else:
                 self.check_row.controls.append(ft.Text(f"Latest version available: {version_check["latest"]}"))
                 self.check_row.controls.append(ft.Button(content="View on GitHub", url="https://github.com/Splatbeef/LMUStrategyTool/releases/latest"))
-                self.check_row.controls.append(ft.Button("View on Overtake", url="https://www.overtake.gg/members/splatbeef.2023019/#resources"))
+                self.check_row.controls.append(ft.Button("View on Overtake", url="https://www.overtake.gg/downloads/lmu-strategy-tool.86202/"))
