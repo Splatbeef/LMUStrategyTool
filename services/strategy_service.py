@@ -213,14 +213,20 @@ class StrategyService:
                 regular_ve = self.get_ve_usage(strategy)
                 regular_fuel = self.get_fuel_usage(strategy)
                 fr = regular_fuel/regular_ve
-                ve = math.ceil(min(laps * ve_usage, 100))
+                if laps == math.floor(self.get_limiting_stint_laps(strategy)):
+                    ve=100
+                else:
+                    ve = math.ceil(min(laps * ve_usage, 100))
                 ve_usage_real = ve/laps
                 fuel_usage = fr*ve_usage_real
                 fuel = math.ceil(min(laps * fuel_usage, fuel_capacity))
                 fuel_usage_real = fuel/laps
             else:
                 fuel_usage = self.get_stint_fuel_usage(strategy, target_length)
-                fuel = math.ceil(min(laps * fuel_usage, fuel_capacity))
+                if laps == math.floor(self.get_limiting_stint_laps(strategy)):
+                    fuel=fuel_capacity
+                else:
+                    fuel = math.ceil(min(laps * fuel_usage, fuel_capacity))
                 fuel_usage_real = fuel/laps
                 ve = None
                 ve_usage_real = None
