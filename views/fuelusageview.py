@@ -185,19 +185,16 @@ class FuelUsageView(ft.Container):
 
     def add_usage(self):
 
+        if not self.checks():
+            return
+
         car_id = int(self.name_selected.value)
         car = self.car_repo.get_by_id(car_id)
         track_id=int(self.track_selected.value)
 
-        try:
-            fuel_usage = float(self.fuel_field.value)
-        except ValueError:
-            return
+        fuel_usage = float(self.fuel_field.value)
         if car.ve:
-            try:
-                ve_usage = float(self.ve_field.value)
-            except ValueError:
-                return
+            ve_usage = float(self.ve_field.value)
 
         usage = FuelUsage(
             id=None,
@@ -246,16 +243,13 @@ class FuelUsageView(ft.Container):
         if self.selected_usage_id is None:
             return
 
-        car = self.car_repo.get_by_id(int(self.name_selected.value))
-        try:
-            fuel_usage = float(self.fuel_field.value)
-        except ValueError:
+        if not self.checks():
             return
+
+        car = self.car_repo.get_by_id(int(self.name_selected.value))
+        fuel_usage = float(self.fuel_field.value)
         if car.ve:
-            try:
-                ve_usage = float(self.ve_field.value)
-            except ValueError:
-                return
+            ve_usage = float(self.ve_field.value)
             
         usage = FuelUsage(
             id=self.selected_usage_id,
@@ -314,3 +308,61 @@ class FuelUsageView(ft.Container):
         )
         self.page.show_dialog(dialog)
         self.page.update()
+
+    def checks(self):
+        try:
+            car=self.car_repo.get_by_id(int(self.name_selected.value))
+        except:
+            dialog = ft.AlertDialog(
+                modal=False,
+                alignment=ft.Alignment.CENTER,
+                title=ft.Text(f"No Car Selected"),
+                title_padding = ft.Padding.all(25),
+                content=ft.Text("Please select a car")
+            )
+            self.page.show_dialog(dialog)
+            self.page.update()
+            return False
+        try:
+            track=self.track_repo.get_by_id(int(self.track_selected.value))
+        except:
+            dialog = ft.AlertDialog(
+                modal=False,
+                alignment=ft.Alignment.CENTER,
+                title=ft.Text(f"No Track Selected"),
+                title_padding = ft.Padding.all(25),
+                content=ft.Text("Please select a track")
+            )
+            self.page.show_dialog(dialog)
+            self.page.update()
+            return False
+
+        try:
+            float(self.fuel_field.value)
+        except:
+            dialog = ft.AlertDialog(
+                modal=False,
+                alignment=ft.Alignment.CENTER,
+                title=ft.Text(f"No fuel usage found"),
+                title_padding = ft.Padding.all(25),
+                content=ft.Text("Please input the fuel usage")
+            )
+            self.page.show_dialog(dialog)
+            self.page.update()
+            return False
+
+        if car.ve:
+            try:
+                float(self.ve_field.value)
+            except:
+                dialog = ft.AlertDialog(
+                    modal=False,
+                    alignment=ft.Alignment.CENTER,
+                    title=ft.Text(f"No VE usage found"),
+                    title_padding = ft.Padding.all(25),
+                    content=ft.Text("Please input the VE usage")
+                )
+                self.page.show_dialog(dialog)
+                self.page.update()
+                return False
+        return True
