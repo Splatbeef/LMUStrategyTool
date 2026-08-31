@@ -287,8 +287,8 @@ class StrategyView(ft.Container):
             self.bottomside
         ])
 
-        if strategy is not None:
-            self.calculate_pressed()
+        # if strategy is not None:
+        #     self.calculate_pressed()
 
     def show_plan(self, plan: RacePlan):
         strategy = self.current_strategy
@@ -421,7 +421,7 @@ class StrategyView(ft.Container):
         reference = self.reference_repo.get_best_reference(strategy.track_id, car.carclass_id)
         if reference is not None:
             reference_str = self.referenceservice.text_from_laptime(reference.laptime)
-        laptimes.append(ft.Text(f"Reference Time: {reference_str}"))
+            laptimes.append(ft.Text(f"Reference Time: {reference_str}"))
 
         setting = self.settings_repo.get_by_key("Laptime Sessiontypes")
         if setting.value_int==1:
@@ -617,7 +617,7 @@ class StrategyView(ft.Container):
                 self.page.show_dialog(dialog)
                 self.page.update()
                 return False
-        elif self.laptime_override.value:
+        if self.laptime_override.value:
             try:
                 self.parse_laptime(self.laptime_override.value)
             except:
@@ -635,13 +635,13 @@ class StrategyView(ft.Container):
 
         car = self.car_repo.get_by_id(carid)
         if not self.reference_repo.exists(trackid, car.carclass_id):
-            if not self.laptime_override.value and not self.laps_override.value:
+            if not self.laptime_override.value:
                 dialog = ft.AlertDialog(
                     modal=False,
                     alignment=ft.Alignment.CENTER,
                     title=ft.Text(f"No Reference"),
                     title_padding = ft.Padding.all(25),
-                    content=ft.Text("No reference for that track/class combination. Please use an override instead.")
+                    content=ft.Text("No reference for that track/class combination. Please use a laptime override instead.")
                 )
                 self.page.show_dialog(dialog)
                 self.page.update()
