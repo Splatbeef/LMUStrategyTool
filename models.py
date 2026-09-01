@@ -52,6 +52,7 @@ class TireChange:
 @dataclass
 class Stint:
     stint_number: int
+    plan_id: int | None
     laps: int
     start_lap: int
     end_lap: int
@@ -66,6 +67,7 @@ class Stint:
 
 @dataclass
 class RacePlan:
+    id: int | None
     name: str
     strategy_id: int | None
     race_laps: int

@@ -142,3 +142,15 @@ class DatabaseService:
                 )
             """)
 
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS raceplans (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    strategy_id INTEGER NOT NULL,
+                    name TEXT NOT NULL,
+                    race_laps INTEGER NOT NULL,
+                    pit_stops INTEGER NOT NULL,
+                    make_home_lap INTEGER NOT NULL,
+                    FOREIGN KEY (strategy_id) REFERENCES strategies(id),
+                )
+            """)
+

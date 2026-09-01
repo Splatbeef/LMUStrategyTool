@@ -251,7 +251,8 @@ class StrategyService:
                     stint_time = laps*laptime,
                     tire_change=tirechange,
                     fuel_ratio = fr,
-                    driver= None
+                    driver= None,
+                    plan_id = None
                 )
             )
         return stints
@@ -267,6 +268,7 @@ class StrategyService:
             stint_lengths=stint_lengths
         )
         return RacePlan(
+            id = None,
             name = "Push Plan",
             strategy_id = None,
             race_laps = race_laps,
@@ -289,6 +291,7 @@ class StrategyService:
             stint_lengths=stint_lengths
         )
         return RacePlan(
+            id = None,
             name = f"Plus {plus} Plan",
             strategy_id = None,
             race_laps = race_laps,
@@ -317,6 +320,7 @@ class StrategyService:
         else:
             name = "Save Plan"
         return RacePlan(
+            id = None,
             name = name,
             strategy_id = None,
             race_laps = race_laps,
