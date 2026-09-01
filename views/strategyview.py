@@ -16,6 +16,8 @@ class StrategyView(ft.Container):
         self.reference_repo = repos.reference
         self.times_repo = repos.laptime
         self.settings_repo=repos.settings
+        self.plan_repo = repos.plans
+        self.stint_repo = repos.stints
         self.stratservice = StrategyService(repos)
         self.referenceservice = ReferenceService(repos)
         
@@ -221,6 +223,11 @@ class StrategyView(ft.Container):
             expand=True,
             wrap=False
         )
+        self.plans_custom = ft.Row(
+            scroll=ft.ScrollMode.AUTO,
+            expand=True,
+            wrap=False
+        )
         self.details = ft.Column(expand=1, spacing=20)
 
         self.bottomside=ft.Row([
@@ -229,8 +236,12 @@ class StrategyView(ft.Container):
                 ft.Column([
                     ft.Text("Plan Presets",size=20,weight=ft.FontWeight.BOLD),
                     self.plan_presets,
-                    # ft.Divider()
-                    # self.plan_builts
+                    ft.Divider(),
+                    ft.Row([
+                        ft.Text("Custom Plans",size=20,weight=ft.FontWeight.BOLD),
+                        ft.Button(content="Create", on_click=self.show_plan_editor)
+                    ]),
+                    self.plans_custom
                     ],
                     expand=5)
                 ],
@@ -689,6 +700,13 @@ class StrategyView(ft.Container):
         
         return True
 
+    def get_custom_plans(self, strategy: Strategy) -> list[RacePlan]:
+        custom_plans = self.plan_repo.get_by_strategy(strategy.id)
+        for plan in custom_plans:
+            stints = self.stint_repo.get_by_plan(plan.id)
+            plan.stints = stints
+        return custom_plans
+
     def calculate_pressed(self, e=None):
         
         if not self.checks():
@@ -724,6 +742,10 @@ class StrategyView(ft.Container):
         self.plan_presets.controls=[]
         for plan in result.raceplan_presets:
             self.plan_presets.controls.append(self.create_plan_card(plan))
+
+        custom_plans = self.get_custom_plans(self.current_strategy)
+        for plan in custom_plans:
+            self.plans_custom.controls.append(self.create_plan_card(plan))
 
         details=[]
         details.append(ft.Text("Laptimes",size=20,weight=ft.FontWeight.BOLD))
@@ -806,6 +828,202 @@ class StrategyView(ft.Container):
         self.page.update()
         self.page.show_dialog(dialog)
 
+    def show_plan_editor(self, e=None, plan: RacePlan = None):
+        strategy = self.current_strategy
+        car = self.car_repo.get_by_id(strategy.car_id)
+        track = self.track_repo.get_by_id(strategy.track_id)
+        trackstr = f"{track.name}" if len(track.layout)==0 else f"{track.name} ({track.layout})"
+        laps = self.stratservice.get_race_laps(strategy)
+        self.racedetails=ft.Column([
+            ft.Text("Race Details",size=24,weight=ft.FontWeight.BOLD),
+            ft.Text(f"Circuit: {trackstr}", size=20),
+            ft.Text(f"{laps} Laps", size=20)
+        ],
+        expand=1)
+        
+
+        calculate_button = ft.Button(content="Calculate")
+        save_button = ft.Button(content="Save")
+        self.plan_delete_button = ft.Button(content="Delete", disabled=True)
+
+        if plan is not None:
+            self.racedetails.controls += [
+                ft.Text(f"{len(plan.stints)} Stints", size=20),
+                ft.Text(f"{plan.pit_stops} Pit Stops", size=20)
+            ]
+            self.plan_delete_button.disabled=False
+        self.racedetails.controls += [
+            ft.Divider(),
+            save_button,
+            calculate_button,
+            self.plan_delete_button
+        ]
+
+        self.stint_rows=[]
+        self.stint_header = ft.Row([
+                        ft.Text("Laps", width=80),
+                        ft.Text("Start Lap", width=80),
+                        ft.Text("End Lap", width=80),
+                    ],
+                    expand=True)
+        if car.ve:
+            self.stint_header.controls += [
+                ft.Text("Total VE", width=80),
+                ft.Text("% VE/Lap", width=80),
+                ft.Text("Fuel Ratio", width=80)
+            ]
+        else:
+            self.stint_header.controls += [
+                ft.Text("Total Fuel", width=80),
+                ft.Text("L/Lap", width=80)
+            ]
+        self.stint_header.controls.append(ft.Text("Driver", width=200))
+
+        self.stint_table = ft.Column([
+                ],
+                expand=True)
+
+        
+        if plan is not None:
+            self.stint_list = plan.stints
+        else:
+            self.stint_list = []
+
+        self.fill_stints()
+
+        self.stint_col = ft.Column([
+            self.stint_header,
+            self.stint_table,
+            ft.Button(content="Add Stint", on_click=self.add_stint_pressed)
+        ],
+        expand=5)
+
+        self.content_area.content=ft.Column([
+            ft.Row([
+                ft.Button(
+                    content="← Back",
+                    on_click=lambda e: self.show_editor(strategy)
+                ),
+
+                ft.Text(
+                    "Plan Editor",
+                    size=28,
+                    weight=ft.FontWeight.BOLD
+                )
+            ]),
+            ft.Divider(),
+            ft.Row([
+                self.racedetails,
+                ft.VerticalDivider(),
+                self.stint_col
+            ])
+        ])
+
+    def show_custom_plan(self, plan: RacePlan):
+        pass    #Maybe use normal show_plan, with some buttons added by a boolean variable?
+
+    def fill_stints(self):
+        self.stint_fields=[]
+        strategy = self.current_strategy
+        car = self.car_repo.get_by_id(strategy.car_id)
+        if not self.stint_list:
+            temp_id=1
+            laps_field = ft.TextField(label="Laps", width=80)
+            row = ft.Row([
+                laps_field,
+                ft.Text("", width=80),
+                ft.Text("", width=80)
+            ],
+            expand=True)
+            if car.ve:
+                row.controls += [
+                    ft.Text("", width=80),
+                    ft.Text("", width=80),
+                    ft.Text("", width=80)
+                ]
+            else:
+                row.controls += [
+                    ft.Text("", width=80),
+                    ft.Text("", width=80)
+                ]
+            driver_field = ft.TextField(label="Driver", width=200)
+            row.controls.append(driver_field)
+            row.controls.append(ft.Button(content="Delete", on_click=lambda i: self.delete_stint_pressed(temp_id=i)))
+            self.stint_fields.append({"ID": temp_id, "Laps": laps_field, "Driver": driver_field})
+            self.stint_table.controls.append(row)
+
+        for stint in self.stint_list:
+            temp_id = self.stint_fields[-1]["ID"]+1
+            laps_field = ft.TextField(label="Laps", value=stint.laps, width=80)
+            row = ft.Row([
+                laps_field,
+                ft.Text(stint.start_lap, width=80),
+                ft.Text(stint.end_lap, width=80)
+            ],
+            expand=True)
+            if car.ve:
+                row.controls += [
+                    ft.Text(stint.ve_used, width=80),
+                    ft.Text(stint.ve_per_lap, width=80),
+                    ft.Text(stint.fuel_ratio, width=80)
+                ]
+            else:
+                row.controls += [
+                    ft.Text(stint.fuel_used, width=80),
+                    ft.Text(stint.fuel_per_lap, width=80)
+                ]
+                driver_field = ft.TextField(label="Driver", value=f"{stint.driver if stint.driver is not None else ""}", width=200)
+            row.controls.append(driver_field)
+            row.controls.append(ft.Button(content="Delete", on_click=lambda i: self.delete_stint_pressed(temp_id=i)))
+            self.stint_fields.append({"ID": temp_id, "Laps": laps_field, "Driver": driver_field})
+            self.stint_table.controls.append(row)
+
+    def plan_checks(self):
+        pass
+
+    def add_stint_pressed(self, e):
+        temp_id=self.stint_fields[-1]["ID"]+1
+        strategy = self.current_strategy
+        car = self.car_repo.get_by_id(strategy.car_id)
+        laps_field = ft.TextField(label="Laps", width=80)
+        row = ft.Row([
+            laps_field,
+            ft.Text("", width=80),
+            ft.Text("", width=80)
+        ],
+        expand=True)
+        if car.ve:
+            row.controls += [
+                ft.Text("", width=80),
+                ft.Text("", width=80),
+                ft.Text("", width=80)
+            ]
+        else:
+            row.controls += [
+                ft.Text("", width=80),
+                ft.Text("", width=80)
+            ]
+        driver_field = ft.TextField(label="Driver", width=200)
+        row.controls.append(driver_field)
+        row.controls.append(ft.Button(content="Delete", on_click=lambda i: self.delete_stint_pressed(temp_id=i)))
+        self.stint_fields.append({"ID": temp_id, "Laps": laps_field, "Driver": driver_field})
+        self.stint_table.controls.append(row)
+
+    def delete_stint_pressed(self, e, temp_id):
+        pass    #Check that there is always 1 stint left
+
+    def plan_save_pressed(self, e):
+        pass #Save, show plan
+
+    def plan_calculate_pressed(self, e):
+        pass #Refresh the stint table
+
+    def plan_delete_pressed(self, e):
+        pass #Delete and go back to strategy
+
+    def edit_plan_pressed(self, e):
+        pass #Open editor for the plan
+
     def parse_laptime(self, time: str) -> float | None:
         if time is None or time.strip() == "":
             return None
@@ -827,4 +1045,3 @@ class StrategyView(ft.Container):
         if value is None or value.strip() == "":
             return None
         return int(value)
-    
