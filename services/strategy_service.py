@@ -375,3 +375,30 @@ class StrategyService:
             quali_plan=qualplan,
             raceplan_presets = plans
         )
+
+    def build_custom_stints(self, strategy: Strategy, lst_stints: list[dict]) -> list[Stint]:
+        stint_lengths = [s["Laps"] for s in lst_stints]
+        stints = self.build_stints(strategy, stint_lengths)
+        for i, stint in enumerate(stints):
+            stint.driver = lst_stints[i]["Driver"]
+            #Add tire change when implemented
+
+    def build_custom_plan(self, strategy: Strategy, lst_stints: list[dict], details: dict) -> RacePlan:
+        name = details["Name"]
+        selected_id = details["Selected ID"]
+        race_laps = self.get_race_laps(strategy)
+        pit_stops = len(lst_stints)-1
+        push_stint = math.floor(self.get_limiting_stint_laps(strategy))
+        make_home = race_laps - push_stint
+        stints = self.build_custom_stints(strategy, lst_stints)
+
+        plan = RacePlan(
+            id = selected_id,
+            name = name,
+            strategy_id = strategy.id,
+            race_laps = race_laps,
+            pit_stops = pit_stops,
+            make_home_lap = make_home,
+            stints = stints
+        )
+        return plan
