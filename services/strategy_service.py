@@ -157,10 +157,10 @@ class StrategyService:
             stint_length = math.floor(self.get_limiting_stint_laps(strategy))+plus
             return self.build_stints_from_length(race_laps, stint_length)
 
-    def build_save_stint_lengths(self, strategy: Strategy) -> list[int] | None:
+    def build_save_stint_lengths(self, strategy: Strategy, save: int) -> list[int] | None:
         race_laps = self.get_race_laps(strategy)
         push_stints = len(self.build_push_stint_lengths(strategy))
-        stints_required = push_stints-1
+        stints_required = push_stints-save
         if stints_required <= 0:
             return None
         stint_length = math.floor(race_laps/stints_required)
@@ -250,7 +250,8 @@ class StrategyService:
                     ve_used = ve,
                     stint_time = laps*laptime,
                     tire_change=tirechange,
-                    fuel_ratio = fr
+                    fuel_ratio = fr,
+                    driver= None
                 )
             )
         return stints
@@ -267,6 +268,7 @@ class StrategyService:
         )
         return RacePlan(
             name = "Push Plan",
+            strategy_id = None,
             race_laps = race_laps,
             pit_stops = len(stints) - 1,
             make_home_lap=make_home,
@@ -288,27 +290,35 @@ class StrategyService:
         )
         return RacePlan(
             name = f"Plus {plus} Plan",
+            strategy_id = None,
             race_laps = race_laps,
             pit_stops = len(stints) - 1,
             make_home_lap=make_home,
             stints = stints
         )
 
-    def build_save_plan(self, strategy: Strategy) -> RacePlan | None:
-        stint_lengths = self.build_save_stint_lengths(strategy)
+    def build_save_plan(self, strategy: Strategy, save: int) -> RacePlan | None:
+        stint_lengths = self.build_save_stint_lengths(strategy, save)
         race_laps = self.get_race_laps(strategy)
         push_stint = math.floor(self.get_limiting_stint_laps(strategy))
         make_home = race_laps - push_stint
 
         if stint_lengths is None:
             return None
+        elif (len(stint_lengths) <= 4) and (save == 2):
+            return None
 
         stints = self.build_stints(
             strategy=strategy,
             stint_lengths=stint_lengths
         )
+        if save == 2:
+            name = "Super Save Plan"
+        else:
+            name = "Save Plan"
         return RacePlan(
-            name = "Save Plan",
+            name = name,
+            strategy_id = None,
             race_laps = race_laps,
             pit_stops = len(stints)-1,
             make_home_lap=make_home,
@@ -346,9 +356,13 @@ class StrategyService:
         if plus_two_plan is not None:
             plans.append(plus_two_plan)
 
-        save_plan = self.build_save_plan(strategy)
+        save_plan = self.build_save_plan(strategy, 1)
         if save_plan is not None:
             plans.append(save_plan)
+
+        super_save_plan = self.build_save_plan(strategy, 2)
+        if super_save_plan is not None:
+            plans.append(super_save_plan)
         
         return StrategyResult(
             race_laps=race_laps,

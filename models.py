@@ -62,10 +62,12 @@ class Stint:
     stint_time: float
     tire_change: TireChange
     fuel_ratio: float | None
+    driver: str | None
 
 @dataclass
 class RacePlan:
     name: str
+    strategy_id: int | None
     race_laps: int
     pit_stops: int
     make_home_lap: int | None #Pitting at the end of this lap for full tank will get you home
