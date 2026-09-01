@@ -150,7 +150,7 @@ class DatabaseService:
                     race_laps INTEGER NOT NULL,
                     pit_stops INTEGER NOT NULL,
                     make_home_lap INTEGER NOT NULL,
-                    FOREIGN KEY (strategy_id) REFERENCES strategies(id),
+                    FOREIGN KEY (strategy_id) REFERENCES strategies(id)
                 )
             """)
 
@@ -170,7 +170,7 @@ class DatabaseService:
                     tire_change_id INTEGER,
                     fuel_ratio REAL,
                     driver TEXT,
-                    FOREIGN KEY (plan_id) REFERENCES raceplans(id),
+                    FOREIGN KEY (plan_id) REFERENCES raceplans(id)
                 )
             """)
 

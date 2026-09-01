@@ -63,7 +63,7 @@ class Stint:
     ve_per_lap: float | None
     ve_used: int | None
     stint_time: float
-    tire_change_id = int | None
+    tire_change_id: int | None
     tire_change: TireChange | None
     fuel_ratio: float | None
     driver: str | None
