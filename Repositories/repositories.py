@@ -8,6 +8,7 @@ from repositories.strategy_repository import StrategyRepository
 from repositories.alias_repository import *
 from repositories.settings_repository import SettingsRepository
 from repositories.plan_repository import RacePlanRepository
+from repositories.stint_repository import StintRepository
 
 class Repositories:
 
@@ -23,3 +24,4 @@ class Repositories:
         self.caralias = CarAliasRepository(db)
         self.settings = SettingsRepository(db)
         self.plans = RacePlanRepository(db)
+        self.stints = StintRepository(db)

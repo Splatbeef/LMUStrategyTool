@@ -125,11 +125,11 @@ class RacePlanRepository:
                 stints = []
             )
 
-    def get_by_strategy(self, strategy_id: int) -> RacePlan | None:
+    def get_by_strategy(self, strategy_id: int) -> list[RacePlan] | None:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
 
-            row = cursor.execute(
+            rows = cursor.execute(
                 """
                 SELECT id, strategy_id, name, race_laps, pit_stops, make_home_lap
                 FROM raceplans
@@ -137,12 +137,12 @@ class RacePlanRepository:
                 ORDER BY name
                 """,
                 (strategy_id,)
-            ).fetchone()
+            ).fetchall()
 
-        if row is None:
+        if rows is None:
             return None
 
-        return RacePlan(
+        return [RacePlan(
                 id=row[0],
                 strategy_id=row[1],
                 value_str=row[2],
@@ -152,3 +152,4 @@ class RacePlanRepository:
                 make_home_lap = row[6],
                 stints = []
             )
+            for row in rows]

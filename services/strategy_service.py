@@ -233,13 +233,14 @@ class StrategyService:
                 fr = None
 
             #Placeholder
-            tirechange = TireChange(changed_wheels=set(), compound=None, new_tires=None)
+            tirechange = TireChange(id = None, changed_wheels=set(), compound=None, new_tires=None)
 
             start_lap = laps_done+1
             laps_done += laps
 
             stints.append(
                 Stint(
+                    id = None,
                     stint_number=i,
                     laps = laps,
                     start_lap=start_lap,
@@ -249,6 +250,7 @@ class StrategyService:
                     ve_per_lap = ve_usage_real,
                     ve_used = ve,
                     stint_time = laps*laptime,
+                    tire_change_id = None,
                     tire_change=tirechange,
                     fuel_ratio = fr,
                     driver= None,

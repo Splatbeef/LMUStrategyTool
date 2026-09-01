@@ -154,3 +154,23 @@ class DatabaseService:
                 )
             """)
 
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS stints (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    stint_number INTEGER NOT NULL,
+                    plan_id INTEGER NOT NULL,
+                    laps INTEGER NOT NULL,
+                    start_lap INTEGER NOT NULL,
+                    end_lap INTEGER NOT NULL,
+                    fuel_per_lap REAL NOT NULL,
+                    fuel_used REAL NOT NULL,
+                    ve_per_lap REAL,
+                    ve_used REAL,
+                    stint_time REAL,
+                    tire_change_id INTEGER,
+                    fuel_ratio REAL,
+                    driver TEXT,
+                    FOREIGN KEY (plan_id) REFERENCES raceplans(id),
+                )
+            """)
+
