@@ -278,33 +278,48 @@ def seed_database(repos: Repositories):
                 )
             )
         if not repos.settings.exists("Autosync"):
-            referenceservice = ReferenceService(repos)
-            referenceservice.sync()
-            repos.settings.add(
-                Setting(
-                    id=None,
-                    key="Autosync",
-                    value_str = dt.date.today(),
-                    value_bool = True,
-                    value_int = None,
-                    value_float = None,
-                )
-            )
-        else:
-            sync_setting = repos.settings.get_by_key("Autosync")
-            if (sync_setting.value_str != str(dt.date.today())) and sync_setting.value_bool:
+            try:
                 referenceservice = ReferenceService(repos)
                 referenceservice.sync()
-                repos.settings.update(
+                repos.settings.add(
                     Setting(
-                        id=sync_setting.id,
+                        id=None,
                         key="Autosync",
                         value_str = dt.date.today(),
-                        value_bool = sync_setting.value_bool,
+                        value_bool = True,
                         value_int = None,
                         value_float = None,
                     )
                 )
+            except:
+                repos.settings.add(
+                    Setting(
+                        id=None,
+                        key="Autosync",
+                        value_str = dt.date.today(),
+                        value_bool = False,
+                        value_int = None,
+                        value_float = None,
+                    )
+                )
+        else:
+            sync_setting = repos.settings.get_by_key("Autosync")
+            if (sync_setting.value_str != str(dt.date.today())) and sync_setting.value_bool:
+                try:
+                    referenceservice = ReferenceService(repos)
+                    referenceservice.sync()
+                    repos.settings.update(
+                        Setting(
+                            id=sync_setting.id,
+                            key="Autosync",
+                            value_str = dt.date.today(),
+                            value_bool = sync_setting.value_bool,
+                            value_int = None,
+                            value_float = None,
+                        )
+                    )
+                except:
+                    pass
         if not repos.settings.exists("VersionCheck"):
             referenceservice = ReferenceService(repos)
             referenceservice.sync()
