@@ -126,5 +126,25 @@
   "Fuji": {
     "name": "Fuji",
     "layout": ""
+  },
+  "Long Beach": {
+    "name": "Long Beach",
+    "layout": ""
+  },
+  "Road Atlanta": {
+    "name": "Road Atlanta",
+    "layout": ""
+  },
+  "Watkins Glen": {
+    "name": "Watkins Glen",
+    "layout": ""
+  },
+  "Watkins Glen Short": {
+    "name": "Watkins Glen",
+    "layout": "Short"
+  },
+  "Indianapolis": {
+    "name": "Indianapolis",
+    "layout": ""
   }
 }

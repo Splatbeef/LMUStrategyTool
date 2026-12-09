@@ -180,5 +180,13 @@
             "fuel_capacity": 97,
             "ve": false
         }
+    ],
+    "NASCAR":
+    [
+        {
+            "name": "Chevrolet Camaro ZL1",
+            "fuel_capacity": 121,
+            "ve": false
+        }
     ]
 }

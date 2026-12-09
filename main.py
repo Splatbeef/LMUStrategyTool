@@ -195,6 +195,14 @@ def seed_database(repos: Repositories):
                     name="LMGTE"
                 )
             )
+
+        if not repos.classes.exists("NASCAR"):
+            repos.classes.add(
+                CarClass(
+                    id=None,
+                    name="NASCAR"
+                )
+            )
     seed_classes()
 
     if getattr(sys, "frozen", False):
@@ -236,12 +244,21 @@ def seed_database(repos: Repositories):
             name = details["name"]
             layout = details["layout"]
             if not repos.trackalias.exists(alias):
+                print(name, layout)
                 repos.trackalias.add(TrackAlias(
                     id=None,
                     alias=alias,
                     name=name,
                     layout=layout
                 ))
+                if not repos.track.exists(name, layout):
+                    repos.track.add(
+                        Track(
+                            id=None,
+                            name=name,
+                            layout=layout
+                        )
+                    )
 
     def seed_settings():
         if not repos.settings.exists("Version"):
