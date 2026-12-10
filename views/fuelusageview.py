@@ -10,6 +10,8 @@ class FuelUsageView(ft.Container):
         self.fuel_repo = repos.fuel
         self.track_repo = repos.track
 
+        self.selected_usage_id = None
+
         self.name_selected = ft.Dropdown(label="Select Car", editable=True, enable_filter=True)
         self.track_selected = ft.Dropdown(label="Select Track", editable=True, enable_filter=True)
         self.fuel_field = ft.TextField(label="Fuel Usage")
@@ -25,8 +27,7 @@ class FuelUsageView(ft.Container):
             rows=[]
         )
 
-        self.add_button = ft.Button(content="Add Usage Data", on_click=self.add_usage)
-        self.edit_button = ft.Button(content="Save Changes", on_click=self.save_usage, disabled=True)
+        self.edit_button = ft.Button(content="Save", on_click=self.save_usage_pressed)
         self.clear_button = ft.Button(content="Clear Fields", on_click=self.clear_form)
         self.delete_button = ft.Button(content="Delete Usage Data", on_click=self.delete_usage, disabled=True)
 
@@ -60,7 +61,6 @@ class FuelUsageView(ft.Container):
                             ft.Divider(),
 
                             ft.Column([
-                                self.add_button,
                                 self.edit_button,
                                 self.clear_button,
                                 self.delete_button
@@ -183,10 +183,56 @@ class FuelUsageView(ft.Container):
                 )
             )
 
-    def add_usage(self):
+    def edit_usage(self, usage: FuelUsage):
 
-        if not self.checks():
-            return
+        self.selected_usage_id = usage.id
+        self.car = self.car_repo.get_by_id(usage.car_id)
+        self.track = self.track_repo.get_by_id(usage.track_id)
+
+        self.name_selected.value = str(self.car.id)
+        self.track_selected.value = str(self.track.id)
+
+        self.fuel_field.value=usage.fuel_usage
+        self.ve_field.value=usage.ve_usage if usage.ve_usage is not None else None
+
+        self.delete_button.disabled = False
+
+        self.update()
+
+    def save_usage(self):
+
+        car = self.car_repo.get_by_id(int(self.name_selected.value))
+        fuel_usage = float(self.fuel_field.value)
+        if car.ve:
+            ve_usage = float(self.ve_field.value)
+            
+        usage = FuelUsage(
+            id=self.selected_usage_id,
+            car_id = int(self.name_selected.value),
+            track_id = int(self.track_selected.value),
+            fuel_usage = fuel_usage,
+            ve_usage = ve_usage if car.ve else None
+        )
+
+        self.fuel_repo.update(usage)
+
+        self.clear_form()
+
+        self.refresh_table()
+
+        self.update()
+
+        dialog = ft.AlertDialog(
+            modal=False,
+            alignment=ft.Alignment.CENTER,
+            title=ft.Text(f"Saved Succesfully"),
+            title_padding = ft.Padding.all(25),
+            content=ft.Text(f"Fuel usage for saved succesfully!")
+        )
+        self.page.show_dialog(dialog)
+        self.page.update()
+
+    def add_usage(self):
 
         car_id = int(self.name_selected.value)
         car = self.car_repo.get_by_id(car_id)
@@ -221,61 +267,19 @@ class FuelUsageView(ft.Container):
         self.page.show_dialog(dialog)
         self.page.update()
 
-    def edit_usage(self, usage: FuelUsage):
-
-        self.selected_usage_id = usage.id
-        self.car = self.car_repo.get_by_id(usage.car_id)
-        self.track = self.track_repo.get_by_id(usage.track_id)
-
-        self.name_selected.value = str(self.car.id)
-        self.track_selected.value = str(self.track.id)
-
-        self.fuel_field.value=usage.fuel_usage
-        self.ve_field.value=usage.ve_usage if usage.ve_usage is not None else None
-
-        self.edit_button.disabled = False
-        self.delete_button.disabled = False
-
-        self.update()
-
-    def save_usage(self, e):
-
-        if self.selected_usage_id is None:
-            return
-
+    def save_usage_pressed(self, e):
         if not self.checks():
             return
 
-        car = self.car_repo.get_by_id(int(self.name_selected.value))
-        fuel_usage = float(self.fuel_field.value)
-        if car.ve:
-            ve_usage = float(self.ve_field.value)
-            
-        usage = FuelUsage(
-            id=self.selected_usage_id,
-            car_id = int(self.name_selected.value),
-            track_id = int(self.track_selected.value),
-            fuel_usage = fuel_usage,
-            ve_usage = ve_usage if car.ve else None
-        )
+        car_id = int(self.name_selected.value)
+        track_id=int(self.track_selected.value)
+        usage = self.fuel_repo.get_by_track_car(track_id, car_id)
+        if usage is None:
+            self.add_usage()
+        else:
+            self.selected_usage_id=usage.id
+            self.save_usage()
 
-        self.fuel_repo.update(usage)
-
-        self.clear_form()
-
-        self.refresh_table()
-
-        self.update()
-
-        dialog = ft.AlertDialog(
-            modal=False,
-            alignment=ft.Alignment.CENTER,
-            title=ft.Text(f"Saved Succesfully"),
-            title_padding = ft.Padding.all(25),
-            content=ft.Text(f"Fuel usage for saved succesfully!")
-        )
-        self.page.show_dialog(dialog)
-        self.page.update()
 
     def clear_form(self):
 
@@ -286,7 +290,6 @@ class FuelUsageView(ft.Container):
         self.fuel_field.value = ""
         self.ve_field.value = ""
 
-        self.edit_button.disabled = True
         self.delete_button.disabled=True
 
     def delete_usage(self, e):

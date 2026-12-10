@@ -45,13 +45,16 @@ class Strategy:
 
 @dataclass
 class TireChange:
+    id: int | None
     changed_wheels: set[str]
     compound: str | None
     new_tires: bool | None
 
 @dataclass
 class Stint:
+    id: int | None
     stint_number: int
+    plan_id: int | None
     laps: int
     start_lap: int
     end_lap: int
@@ -60,12 +63,16 @@ class Stint:
     ve_per_lap: float | None
     ve_used: int | None
     stint_time: float
-    tire_change: TireChange
+    tire_change_id: int | None
+    tire_change: TireChange | None
     fuel_ratio: float | None
+    driver: str | None
 
 @dataclass
 class RacePlan:
+    id: int | None
     name: str
+    strategy_id: int | None
     race_laps: int
     pit_stops: int
     make_home_lap: int | None #Pitting at the end of this lap for full tank will get you home

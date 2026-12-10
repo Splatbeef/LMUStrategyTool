@@ -3,13 +3,15 @@ import pandas as pd
 import datetime as dt
 import math
 import requests
+import re
+import json
 
 from repositories.repositories import *
 
 
 class ReferenceService:
     def __init__(self, repos: Repositories):
-        self.url = "https://gosetups.gg/wp-json/gosetups/v1/laptimes"
+        self.URL = "https://gosetups.gg/laptimes/"
         self.track_repo = repos.track
         self.car_repo = repos.car
         self.reference_repo = repos.reference
@@ -18,20 +20,12 @@ class ReferenceService:
         self.settings_repo = repos.settings
 
     def sync(self):
-        response = requests.get(self.url, timeout=30)
-        response.raise_for_status()
-
-        data = response.json()
-        lmu_rows = [
-        row
-        for row in data["laptimes"]
-        if row["game"] == "lmu"
-        ]
+        df = self.decode(self.fetch_encoded(game="lmu"))
 
         missing_track_aliases=[]
         missing_car_aliases=[]
-        for row in lmu_rows:
-            car_name = row["car_name"]
+        for id, row in df.iterrows():
+            car_name = row["car"]
             alias = self.caralias_repo.get_by_alias(car_name)
             if alias is None:
                 if car_name not in missing_car_aliases:
@@ -40,7 +34,7 @@ class ReferenceService:
             else:
                 car = self.car_repo.get_by_name(alias.name)
 
-            track_name = row["track_name"]
+            track_name = row["track"]
             alias = self.trackalias_repo.get_by_alias(track_name)
             if alias is None:
                 if track_name not in missing_track_aliases:
@@ -50,7 +44,6 @@ class ReferenceService:
                 trackname = alias.name
                 layout = alias.layout
 
-                
             if not self.track_repo.exists(trackname, layout):
                 track = Track(
                     id=None,
@@ -60,21 +53,20 @@ class ReferenceService:
                 self.track_repo.add(track)
             track = self.track_repo.get_by_name_layout(trackname, layout)
 
-            laptime_ms = row["laptime_ms"]
-            if laptime_ms is None:
+            laptime_s = row["seconds"]
+            if laptime_s is None:
                 continue
-            laptime = laptime_ms/1000
-            laptime *= self.settings_repo.get_by_key("Laptime Multiplier").value_float
+            laptime_s *= self.settings_repo.get_by_key("Laptime Multiplier").value_float
             class_id = car.carclass_id
 
             if self.reference_repo.exists(track.id, class_id):
                 best = self.reference_repo.get_best_reference(track.id, class_id)
-                if laptime < best.laptime:
+                if laptime_s < best.laptime:
                     newlaptime = ReferenceTime(
                         id = best.id,
                         track_id = track.id,
                         carclass_id = class_id,
-                        laptime = laptime,
+                        laptime = laptime_s,
                         date_set = dt.date.today(),
                         source="GO Setups"
                     )
@@ -84,7 +76,7 @@ class ReferenceService:
                         id = None,
                         track_id = track.id,
                         carclass_id = class_id,
-                        laptime = laptime,
+                        laptime = laptime_s,
                         date_set = dt.date.today(),
                         source="GO Setups"
                     )
@@ -93,6 +85,55 @@ class ReferenceService:
             "tracks": sorted(missing_track_aliases),
             "cars": sorted(missing_car_aliases)
         }
+
+    def fetch_encoded(self, game="lmu"):
+        HEADERS = {"User-Agent": "Mozilla/5.0 (personal laptime scraper)"}
+        html = requests.get(self.URL, params={"game": game}, headers=HEADERS, timeout=30).text
+
+        # Each push([1,"..."]) chunk is a JS string literal; unescape and join them
+        chunks = re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)</script>', html, re.S)
+        stream = "".join(json.loads(f'"{c}"') for c in chunks)
+
+        # Pull out the "encoded" object
+        m = re.search(r'"encoded":', stream)
+        if not m:
+            raise RuntimeError("encoded payload not found – site structure changed?")
+        obj, _ = json.JSONDecoder().raw_decode(stream[m.end():])
+        return obj
+
+    def to_seconds(self, t):
+        m, s = t.split(":")
+        return int(m) * 60 + float(s)
+
+    def decode(self, enc):
+        cars, tracks = enc["cars"], enc["tracks"]
+        versions, drivers = enc["versions"], enc["drivers"]
+        weather, trims = enc["weather"], enc["trims"]
+
+        out = []
+        for r in enc["rows"]:
+            if len(r) < 12 or r[11] is None:      # setup exists but no lap time
+                continue
+            car, trk = cars[r[2]], tracks[r[3]]
+            w = weather[r[13]] if len(r) > 13 and r[13] is not None else {}
+            out.append({
+                "id": r[0],
+                "car": car[0],
+                "class": car[1],
+                "track": trk[0],
+                "lap_time": r[11],
+                "seconds": self.to_seconds(r[11]),
+                "version": versions[r[10]],
+                "driver": drivers[r[12]],
+                "updated": r[6],
+                "trims": ", ".join(trims[r[4]]),
+                "air_c": w.get("airTempC"),
+                "track_c": w.get("trackTempC"),
+                "grip": w.get("grip"),
+                "hotlap": r[15] if len(r) > 15 else None,
+                "setup_url": "https://gosetups.gg" + car[3],
+            })
+        return pd.DataFrame(out)
 
     def parse_laptime(self, time) -> float:
         if pd.isna(time):
