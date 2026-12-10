@@ -15,6 +15,8 @@ class LapTimesView(ft.Container):
         self.repo_class = repos.classes
         self.repo_track = repos.track
 
+        self.selected_laptime=None
+
         self.sessions = ["Qualifying", "Race"]
         setting = repos.settings.get_by_key("Laptime Sessiontypes")
         if setting.value_int==1:
@@ -68,8 +70,7 @@ class LapTimesView(ft.Container):
         ])
         #Check settings for practice laptime option!
 
-        self.add_button = ft.Button(content="Add", on_click=self.add_laptime)
-        self.save_button = ft.Button(content="Save", on_click=self.save_laptime, disabled=True)
+        self.save_button = ft.Button(content="Save", on_click=self.save_laptime_pressed)
         self.delete_button = ft.Button(content="Delete", on_click=self.delete_laptime, disabled=True)
         self.clear_button = ft.Button(content="Clear", on_click=self.clear_form)
 
@@ -82,7 +83,6 @@ class LapTimesView(ft.Container):
             self.time_field,
             self.session_field,
             ft.Row([
-                self.add_button,
                 self.save_button,
                 self.delete_button,
                 self.clear_button
@@ -240,17 +240,7 @@ class LapTimesView(ft.Container):
                 )
             )
 
-    def save_laptime(self, e=None):
-        if not self.checks():
-            return
-        if self.selected_laptime is not None:
-            id = self.selected_laptime.id
-        else:
-            return
-        car = self.repo_car.get_by_id(int(self.car_field.value))
-        track = self.repo_track.get_by_id(int(self.track_field.value))
-        time = self.parse_laptime(self.time_field.value)
-        session = self.session_field.value
+    def save_laptime(self, car: Car, track: Track, time: float, session):
         today = dt.date.today()
 
         laptime = LapTime(
@@ -278,13 +268,7 @@ class LapTimesView(ft.Container):
         self.page.show_dialog(dialog)
         self.page.update()
 
-    def add_laptime(self, e=None):
-        if not self.checks():
-            return
-        car = self.repo_car.get_by_id(int(self.car_field.value))
-        track = self.repo_track.get_by_id(int(self.track_field.value))
-        time = self.parse_laptime(self.time_field.value)
-        session = self.session_field.value
+    def add_laptime(self, car: Car, track: Track, time: float, session):
         today = dt.date.today()
 
         laptime = LapTime(
@@ -295,23 +279,6 @@ class LapTimesView(ft.Container):
             date_set = today,
             sessiontype = session
         )
-
-        
-        if self.repo_times.get_by_track_car_session(track.id, car.id, session):
-            dialog = ft.AlertDialog(
-                modal=False,
-                alignment=ft.Alignment.CENTER,
-                title=ft.Text(f"Already Exists"),
-                title_padding = ft.Padding.all(25),
-                content=ft.Column([
-                    ft.Text("Laptime for this car, track, and session already exists!"),
-                    ft.Text("Please select that laptime and update it using 'Save'.")
-                ],
-                expand=False)
-            )
-            self.page.show_dialog(dialog)
-            self.page.update()
-            return
 
         self.repo_times.add(laptime)
 
@@ -328,6 +295,21 @@ class LapTimesView(ft.Container):
         self.update()
         self.page.show_dialog(dialog)
         self.page.update()
+
+    def save_laptime_pressed(self, e=None):
+        if not self.checks():
+            return
+
+        car = self.repo_car.get_by_id(int(self.car_field.value))
+        track = self.repo_track.get_by_id(int(self.track_field.value))
+        time = self.parse_laptime(self.time_field.value)
+        session = self.session_field.value
+        laptime = self.repo_times.get_by_track_car_session(track.id, car.id, session)
+        if laptime is None:
+            self.add_laptime(car, track, time, session)
+        else:
+            self.selected_laptime=laptime
+            self.save_laptime(car, track, time, session)
 
     def delete_laptime(self, e=None):
         if self.selected_laptime is not None:
@@ -425,7 +407,6 @@ class LapTimesView(ft.Container):
         self.time_field.value = self.text_from_laptime(laptime.laptime)
         self.session_field.value = laptime.sessiontype
         self.delete_button.disabled=False
-        self.save_button.disabled=False
         self.update()
 
     def clear_form(self, e=None):
@@ -434,6 +415,5 @@ class LapTimesView(ft.Container):
         self.time_field.value=""
         self.session_field.value=""
         self.selected_laptime=None
-        self.save_button.disabled=True
         self.delete_button.disabled=True
         self.update()
