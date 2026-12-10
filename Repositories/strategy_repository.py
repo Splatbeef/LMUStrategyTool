@@ -59,7 +59,7 @@ class StrategyRepository:
             row = cursor.execute(
                 """
                 SELECT id, name, track_id, car_id, race_minutes, qual_minutes, laptime_override, laps_override, usage_multiplier, fuel_capacity_override, ve_capacity_override, tire_limit
-                FROM cars
+                FROM strategies
                 WHERE id = ?
                 """,
                 (id,)
@@ -147,7 +147,7 @@ class StrategyRepository:
 
         return row is not None
 
-    def get_by_name(self, name: str) -> list[Strategy]:
+    def get_by_name(self, name: str) -> Strategy | None:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
 
@@ -159,6 +159,9 @@ class StrategyRepository:
                 """,
                 (name,)
             ).fetchone()
+
+        if row is None:
+            return None
 
         return Strategy(
                         id=row[0],

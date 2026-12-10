@@ -88,11 +88,10 @@ class RacePlanRepository:
             RacePlan(
                 id=row[0],
                 strategy_id=row[1],
-                value_str=row[2],
-                name=row[3],
-                race_laps=row[4],
-                pit_stops=row[5],
-                make_home_lap = row[6],
+                name=row[2],
+                race_laps=row[3],
+                pit_stops=row[4],
+                make_home_lap = row[5],
                 stints = []
             )
             for row in rows
@@ -117,11 +116,10 @@ class RacePlanRepository:
         return RacePlan(
                 id=row[0],
                 strategy_id=row[1],
-                value_str=row[2],
-                name=row[3],
-                race_laps=row[4],
-                pit_stops=row[5],
-                make_home_lap = row[6],
+                name=row[2],
+                race_laps=row[3],
+                pit_stops=row[4],
+                make_home_lap = row[5],
                 stints = []
             )
 
@@ -145,11 +143,10 @@ class RacePlanRepository:
         return [RacePlan(
                 id=row[0],
                 strategy_id=row[1],
-                value_str=row[2],
-                name=row[3],
-                race_laps=row[4],
-                pit_stops=row[5],
-                make_home_lap = row[6],
+                name=row[2],
+                race_laps=row[3],
+                pit_stops=row[4],
+                make_home_lap = row[5],
                 stints = []
             )
             for row in rows]
