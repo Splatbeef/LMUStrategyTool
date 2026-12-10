@@ -179,6 +179,9 @@ class FuelRepository:
                     """,
                     (track_id,car_id)
                 ).fetchone()
+
+            if row is None:
+                return None
     
             return FuelUsage(
                                 id=row[0],
