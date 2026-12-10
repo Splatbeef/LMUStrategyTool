@@ -27,6 +27,9 @@ dev = [
 asyncio_mode = "auto"
 testpaths = ["tests"]
 
+[tool.flet.flutter.pubspec.dependency_overrides]
+jni = "^1.2.1"
+
 [tool.flet]
 product = "LMU Strategy Tool"
 artifact = "LMUStrategyTool"
