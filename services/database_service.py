@@ -13,7 +13,9 @@ class DatabaseService:
         self.create_tables()
 
     def get_connection(self):
-        return sqlite3.connect(self.db_path)
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        return conn
 
     def get_db_path(self) -> str:
         appdata=os.getenv("APPDATA")

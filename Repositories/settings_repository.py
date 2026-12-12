@@ -4,6 +4,16 @@ class SettingsRepository:
     def __init__(self, db_service):
         self.db = db_service
 
+    def _row_to_setting(self, row) -> Setting:
+        return Setting(
+            id=row["id"],
+            key=row["key"],
+            value_str=row["value_str"],
+            value_bool=bool(row["value_bool"]),
+            value_int=row["value_int"],
+            value_float=row["value_float"]
+        )
+
     def add(self, setting: Setting) -> int:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
@@ -87,14 +97,7 @@ class SettingsRepository:
             ).fetchall()
 
         return [
-            Setting(
-                id=row[0],
-                key=row[1],
-                value_str=row[2],
-                value_bool=bool(row[3]),
-                value_int=row[4],
-                value_float=row[5]
-            )
+            self._row_to_setting(row)
             for row in rows
         ]
 
@@ -114,14 +117,7 @@ class SettingsRepository:
         if row is None:
             return None
 
-        return Setting(
-                    id=row[0],
-                    key=row[1],
-                    value_str=row[2],
-                    value_bool=bool(row[3]),
-                    value_int=row[4],
-                    value_float=row[5]
-                )
+        return self._row_to_setting(row)
 
     def get_by_key(self, key: str) -> Setting | None:
         with self.db.get_connection() as conn:
@@ -139,11 +135,4 @@ class SettingsRepository:
         if row is None:
             return None
 
-        return Setting(
-                    id=row[0],
-                    key=row[1],
-                    value_str=row[2],
-                    value_bool=bool(row[3]),
-                    value_int=row[4],
-                    value_float=row[5]
-                )
+        return self._row_to_setting(row)

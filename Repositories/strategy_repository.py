@@ -6,6 +6,22 @@ class StrategyRepository:
     def __init__(self, db_service):
         self.db = db_service
 
+    def _row_to_strategy(self, row) -> Strategy:
+        return Strategy(
+            id=row["id"],
+            name=row["name"],
+            track_id = row["track_id"], 
+            car_id = row["car_id"],
+            race_minutes = row["race_minutes"],
+            qual_minutes = row["qual_minutes"], 
+            laptime_override = row["laptime_override"], 
+            laps_override = row["laps_override"], 
+            usage_multiplier = row["usage_multiplier"], 
+            fuel_capacity_override = row["fuel_capacity_override"], 
+            ve_capacity_override = row["ve_capacity_override"],
+            tire_limit=row["tire_limit"]
+        )
+
     def add(self, strat: Strategy) -> int:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
@@ -35,20 +51,7 @@ class StrategyRepository:
             ).fetchall()
 
         return [
-            Strategy(
-                id=row[0],
-                name=row[1],
-                track_id = row[2], 
-                car_id = row[3],
-                race_minutes = row[4],
-                qual_minutes = row[5], 
-                laptime_override = row[6], 
-                laps_override = row[7], 
-                usage_multiplier = row[8], 
-                fuel_capacity_override = row[9], 
-                ve_capacity_override = row[10],
-                tire_limit=row[11]
-            )
+            self._row_to_strategy(row)
             for row in rows
         ]
 
@@ -68,20 +71,7 @@ class StrategyRepository:
         if row is None:
             return None
 
-        return Strategy(
-                        id=row[0],
-                        name=row[1],
-                        track_id = row[2], 
-                        car_id = row[3],
-                        race_minutes = row[4],
-                        qual_minutes = row[5], 
-                        laptime_override = row[6], 
-                        laps_override = row[7], 
-                        usage_multiplier = row[8], 
-                        fuel_capacity_override = row[9], 
-                        ve_capacity_override = row[10],
-                        tire_limit=row[11]
-                    )
+        return self._row_to_strategy(row)
 
     def update(self, strat: Strategy) -> None:
         with self.db.get_connection() as conn:
@@ -163,20 +153,7 @@ class StrategyRepository:
         if row is None:
             return None
 
-        return Strategy(
-                        id=row[0],
-                        name=row[1],
-                        track_id = row[2], 
-                        car_id = row[3],
-                        race_minutes = row[4],
-                        qual_minutes = row[5], 
-                        laptime_override = row[6], 
-                        laps_override = row[7], 
-                        usage_multiplier = row[8], 
-                        fuel_capacity_override = row[9], 
-                        ve_capacity_override = row[10],
-                        tire_limit=row[11]
-                    )
+        return self._row_to_strategy(row)
 
     def get_by_car(self, car_id: int) -> list[Strategy]:
         with self.db.get_connection() as conn:
@@ -192,21 +169,10 @@ class StrategyRepository:
                 (car_id,)
             ).fetchall()
 
-        return [Strategy(
-                        id=row[0],
-                        name=row[1],
-                        track_id = row[2], 
-                        car_id = row[3],
-                        race_minutes = row[4],
-                        qual_minutes = row[5], 
-                        laptime_override = row[6], 
-                        laps_override = row[7], 
-                        usage_multiplier = row[8], 
-                        fuel_capacity_override = row[9], 
-                        ve_capacity_override = row[10],
-                        tire_limit=row[11]
-                    )
-                for row in rows]
+        return [
+            self._row_to_strategy(row)
+            for row in rows
+        ]
 
     def get_by_track(self, track_id: int) -> list[Strategy]:
         with self.db.get_connection() as conn:
@@ -222,21 +188,10 @@ class StrategyRepository:
                 (track_id,)
             ).fetchall()
 
-        return [Strategy(
-                        id=row[0],
-                        name=row[1],
-                        track_id = row[2], 
-                        car_id = row[3],
-                        race_minutes = row[4],
-                        qual_minutes = row[5], 
-                        laptime_override = row[6], 
-                        laps_override = row[7], 
-                        usage_multiplier = row[8], 
-                        fuel_capacity_override = row[9], 
-                        ve_capacity_override = row[10],
-                        tire_limit=row[11]
-                    )
-                for row in rows]
+        return [
+            self._row_to_strategy(row)
+            for row in rows
+        ]
 
     def get_by_car_track(self, car_id: int, track_id: int) -> list[Strategy]:
         with self.db.get_connection() as conn:
@@ -253,18 +208,7 @@ class StrategyRepository:
                 (track_id,car_id)
             ).fetchall()
 
-        return [Strategy(
-                        id=row[0],
-                        name=row[1],
-                        track_id = row[2], 
-                        car_id = row[3],
-                        race_minutes = row[4],
-                        qual_minutes = row[5], 
-                        laptime_override = row[6], 
-                        laps_override = row[7], 
-                        usage_multiplier = row[8], 
-                        fuel_capacity_override = row[9], 
-                        ve_capacity_override = row[10],
-                        tire_limit=row[11]
-                    )
-                for row in rows]
+        return [
+            self._row_to_strategy(row)
+            for row in rows
+        ]
