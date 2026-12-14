@@ -6,6 +6,15 @@ class FuelRepository:
     def __init__(self, db_service):
         self.db = db_service
 
+    def _row_to_fuelusage(self, row) -> FuelUsage:
+        return FuelUsage(
+            id=row["id"],
+            track_id=row["track_id"],
+            car_id=row["car_id"],
+            fuel_usage=row["fuel_usage"],
+            ve_usage=row["ve_usage"]
+        )
+
     def add(self, usage: FuelUsage) -> int:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
@@ -35,13 +44,7 @@ class FuelRepository:
             ).fetchall()
 
         return [
-            FuelUsage(
-                id=row[0],
-                track_id=row[1],
-                car_id=row[2],
-                fuel_usage=row[3],
-                ve_usage=row[4]
-            )
+            self._row_to_fuelusage(row)
             for row in rows
         ]
 
@@ -61,13 +64,7 @@ class FuelRepository:
         if row is None:
             return None
 
-        return FuelUsage(
-                        id=row[0],
-                        track_id=row[1],
-                        car_id=row[2],
-                        fuel_usage=row[3],
-                        ve_usage=row[4]
-                    )
+        return self._row_to_fuelusage(row)
 
     def update(self, usage: FuelUsage) -> None:
         with self.db.get_connection() as conn:
@@ -133,13 +130,7 @@ class FuelRepository:
             ).fetchall()
 
         return [
-            FuelUsage(
-                            id=row[0],
-                            track_id=row[1],
-                            car_id=row[2],
-                            fuel_usage=row[3],
-                            ve_usage=row[4]
-                        )
+            self._row_to_fuelusage(row)
             for row in rows
         ]
 
@@ -157,13 +148,7 @@ class FuelRepository:
                 ).fetchall()
     
             return [
-                FuelUsage(
-                                id=row[0],
-                                track_id=row[1],
-                                car_id=row[2],
-                                fuel_usage=row[3],
-                                ve_usage=row[4]
-                            )
+                self._row_to_fuelusage(row)
                 for row in rows
             ]
 
@@ -183,10 +168,4 @@ class FuelRepository:
             if row is None:
                 return None
     
-            return FuelUsage(
-                                id=row[0],
-                                track_id=row[1],
-                                car_id=row[2],
-                                fuel_usage=row[3],
-                                ve_usage=row[4]
-                            )
+            return self._row_to_fuelusage(row)

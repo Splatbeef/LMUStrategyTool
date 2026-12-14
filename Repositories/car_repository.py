@@ -6,6 +6,15 @@ class CarRepository:
     def __init__(self, db_service):
         self.db = db_service
 
+    def _row_to_car(self, row) -> Car:
+        return Car(
+            id=row["id"],
+            name=row["name"],
+            carclass_id=row["carclass_id"],
+            fuel_capacity=row["fuel_capacity"],
+            ve=bool(row["ve"])
+        )
+
     def add(self, car: Car) -> int:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
@@ -35,13 +44,7 @@ class CarRepository:
             ).fetchall()
 
         return [
-            Car(
-                id=row[0],
-                name=row[1],
-                carclass_id=row[2],
-                fuel_capacity=row[3],
-                ve=bool(row[4])
-            )
+            self._row_to_car(row)
             for row in rows
         ]
 
@@ -61,13 +64,7 @@ class CarRepository:
         if row is None:
             return None
 
-        return Car(
-                        id=row[0],
-                        name=row[1],
-                        carclass_id=row[2],
-                        fuel_capacity=row[3],
-                        ve=bool(row[4])
-                    )
+        return self._row_to_car(row)
 
     def update(self, car: Car) -> None:
         with self.db.get_connection() as conn:
@@ -137,13 +134,7 @@ class CarRepository:
         if row is None:
             print(name)
 
-        return Car(
-                id=row[0],
-                name=row[1],
-                carclass_id=row[2],
-                fuel_capacity=row[3],
-                ve=bool(row[4])
-            )
+        return self._row_to_car(row)
 
     def get_by_class(self, carclass_id) -> list[Car]:
         with self.db.get_connection() as conn:
@@ -160,12 +151,6 @@ class CarRepository:
             ).fetchall()
 
         return [
-            Car(
-                id=row[0],
-                name=row[1],
-                carclass_id=row[2],
-                fuel_capacity=row[3],
-                ve=bool(row[4])
-            )
+            self._row_to_car(row)
             for row in rows
         ]

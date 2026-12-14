@@ -3,6 +3,14 @@ from models import TrackAlias, CarAlias
 class TrackAliasRepository:
     def __init__(self, db_service):
             self.db = db_service
+
+    def _row_to_trackalias(self, row) -> TrackAlias:
+        return TrackAlias(
+            id=row["id"],
+            alias=row["alias"],
+            name=row["name"],
+            layout=row["layout"]
+        )
     
     def add(self, alias: TrackAlias) -> int:
         with self.db.get_connection() as conn:
@@ -32,14 +40,8 @@ class TrackAliasRepository:
                 """
             ).fetchall()
 
-        return [
-            TrackAlias(
-                id=row[0],
-                alias=row[1],
-                name=row[2],
-                layout=row[3]
-            )
-            for row in rows
+        return [self._row_to_trackalias(row)
+                for row in rows
         ]
 
     def get_by_id(self, id: int) -> TrackAlias | None:
@@ -58,12 +60,7 @@ class TrackAliasRepository:
             if row is None:
                 return None
     
-            return TrackAlias(
-                    id=row[0],
-                    alias=row[1],
-                    name=row[2],
-                    layout=row[3]
-                )
+            return self._row_to_trackalias(row)
 
     def update(self, alias: TrackAlias) -> None:
         with self.db.get_connection() as conn:
@@ -132,16 +129,18 @@ class TrackAliasRepository:
             if row is None:
                 return None
     
-            return TrackAlias(
-                    id=row[0],
-                    alias = row[1],
-                    name=row[2],
-                    layout=row[3]
-                )
+            return self._row_to_trackalias(row)
 
 class CarAliasRepository:
     def __init__(self, db_service):
             self.db = db_service
+
+    def _row_to_caralias(self, row) -> CarAlias:
+        return CarAlias(
+            id=row["id"],
+            alias=row["alias"],
+            name=row["name"]
+        )
     
     def add(self, alias: CarAlias) -> int:
         with self.db.get_connection() as conn:
@@ -172,11 +171,7 @@ class CarAliasRepository:
             ).fetchall()
 
         return [
-            CarAlias(
-                id=row[0],
-                alias=row[1],
-                name=row[2]
-            )
+            self._row_to_caralias(row)
             for row in rows
         ]
 
@@ -196,11 +191,7 @@ class CarAliasRepository:
             if row is None:
                 return None
     
-            return CarAlias(
-                    id=row[0],
-                    alias=row[1],
-                    name=row[2]
-                )
+            return self._row_to_caralias(row)
 
     def update(self, alias: CarAlias) -> None:
         with self.db.get_connection() as conn:
@@ -267,11 +258,7 @@ class CarAliasRepository:
         if row is None:
              return None
 
-        return CarAlias(
-                id=row[0],
-                alias = row[1],
-                name=row[2]
-            )
+        return self._row_to_caralias(row)
 
     def get_by_name(self, name: str) -> list[CarAlias] | None:
         with self.db.get_connection() as conn:
@@ -290,9 +277,7 @@ class CarAliasRepository:
         if rows is None:
                 return None
 
-        return [CarAlias(
-                id=row[0],
-                alias = row[1],
-                name=row[2]
-            )
-            for row in rows]
+        return [
+            self._row_to_caralias(row)
+            for row in rows
+            ]

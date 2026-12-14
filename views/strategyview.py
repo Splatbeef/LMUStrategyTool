@@ -208,8 +208,7 @@ class StrategyView(ft.Container):
             value = "" if strategy is None or strategy.laps_override is None else str(strategy.laps_override)
         )
 
-        self.calculate_button = ft.Button(content="Calculate", on_click=self.calculate_pressed)
-        self.save_button = ft.Button(content="Save", on_click=self.save_pressed)
+        self.save_button = ft.Button(content="Calculate & Save", on_click=self.save_pressed)
         self.delete_button = ft.Button(content="Delete", on_click=self.delete_pressed)
 
         self.load_tracks()
@@ -289,7 +288,6 @@ class StrategyView(ft.Container):
             ]),
 
             ft.Row([
-                self.calculate_button,
                 self.save_button,
                 self.delete_button
             ]),
@@ -789,6 +787,7 @@ class StrategyView(ft.Container):
                 ve_capacity_override = self.parse_int(self.ve_capacity.value),
                 tire_limit = self.parse_int(self.tire_limit.value)
             )
+            self.calculate_pressed()
         except Exception as ex:
             print(f"Strategy making failed: {ex}")
             return
