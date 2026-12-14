@@ -6,6 +6,12 @@ class CarClassRepository:
     def __init__(self, db_service):
         self.db = db_service
 
+    def _row_to_carclass(self, row) -> CarClass:
+        return CarClass(
+            id=row["id"],
+            name=row["name"]
+        )
+
     def add(self, car_class: CarClass) -> int:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
@@ -35,10 +41,7 @@ class CarClassRepository:
             ).fetchall()
 
         return [
-            CarClass(
-                id=row[0],
-                name=row[1]
-            )
+            self._row_to_carclass(row)
             for row in rows
         ]
 
@@ -55,10 +58,7 @@ class CarClassRepository:
                 (id,)
             ).fetchone()
 
-        return CarClass(
-                id=row[0],
-                name=row[1]
-            )
+        return self._row_to_carclass(row)
 
     def update(self, car_class: CarClass) -> None:
         with self.db.get_connection() as conn:
@@ -122,7 +122,4 @@ class CarClassRepository:
         if row is None:
             return None
 
-        return CarClass(
-            id=row[0],
-            name=row[1]
-        )
+        return self._row_to_carclass(row)

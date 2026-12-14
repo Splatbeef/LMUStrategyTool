@@ -4,6 +4,17 @@ class RacePlanRepository:
     def __init__(self, db_service):
         self.db = db_service
 
+    def _row_to_raceplan(self, row) -> RacePlan:
+        return RacePlan(
+            id=row["id"],
+            strategy_id=row["strategy_id"],
+            name=row["name"],
+            race_laps=row["race_laps"],
+            pit_stops=row["pit_stops"],
+            make_home_lap = row["make_home_lap"],
+            stints = []
+        )
+
     def add(self, plan: RacePlan) -> int:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
@@ -85,15 +96,7 @@ class RacePlanRepository:
             ).fetchall()
 
         return [
-            RacePlan(
-                id=row[0],
-                strategy_id=row[1],
-                name=row[2],
-                race_laps=row[3],
-                pit_stops=row[4],
-                make_home_lap = row[5],
-                stints = []
-            )
+            self._row_to_raceplan(row)
             for row in rows
         ]
 
@@ -113,15 +116,7 @@ class RacePlanRepository:
         if row is None:
             return None
 
-        return RacePlan(
-                id=row[0],
-                strategy_id=row[1],
-                name=row[2],
-                race_laps=row[3],
-                pit_stops=row[4],
-                make_home_lap = row[5],
-                stints = []
-            )
+        return self._row_to_raceplan(row)
 
     def get_by_strategy(self, strategy_id: int) -> list[RacePlan] | None:
         with self.db.get_connection() as conn:
@@ -140,13 +135,7 @@ class RacePlanRepository:
         if rows is None:
             return None
 
-        return [RacePlan(
-                id=row[0],
-                strategy_id=row[1],
-                name=row[2],
-                race_laps=row[3],
-                pit_stops=row[4],
-                make_home_lap = row[5],
-                stints = []
-            )
-            for row in rows]
+        return [
+            self._row_to_raceplan(row)
+            for row in rows
+        ]

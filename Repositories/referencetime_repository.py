@@ -7,6 +7,16 @@ class ReferenceTimeRepository:
     def __init__(self, db_service):
         self.db = db_service
 
+    def _row_to_referencetime(self, row) -> ReferenceTime:
+        return ReferenceTime(
+            id=row["id"],
+            track_id=row["track_id"],
+            carclass_id=row["carclass_id"],
+            laptime=row["laptime"],
+            date_set=self.parse_date(row["date_set"]),
+            source=row["source"]
+        )
+
     def add(self, laptime: ReferenceTime) -> int:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
@@ -36,14 +46,7 @@ class ReferenceTimeRepository:
             ).fetchall()
 
         return [
-            ReferenceTime(
-                id=row[0],
-                track_id=row[1],
-                carclass_id=row[2],
-                laptime=row[3],
-                date_set=self.parse_date(row[4]),
-                source=row[5]
-            )
+            self._row_to_referencetime(row)
             for row in rows
         ]
 
@@ -63,14 +66,7 @@ class ReferenceTimeRepository:
         if row is None:
             return None
 
-        return ReferenceTime(
-                        id=row[0],
-                        track_id=row[1],
-                        carclass_id=row[2],
-                        laptime=row[3],
-                        date_set=self.parse_date(row[4]),
-                        source=row[5]
-                    )
+        return self._row_to_referencetime(row)
 
     def update(self, laptime: ReferenceTime) -> None:
         with self.db.get_connection() as conn:
@@ -147,14 +143,7 @@ class ReferenceTimeRepository:
             ).fetchall()
 
         return [
-            ReferenceTime(
-                            id=row[0],
-                            track_id=row[1],
-                            carclass_id=row[2],
-                            laptime=row[3],
-                            date_set=self.parse_date(row[4]),
-                            source=row[5]
-                        )
+            self._row_to_referencetime(row)
             for row in rows
         ]
 
@@ -173,14 +162,7 @@ class ReferenceTimeRepository:
             ).fetchall()
 
         return [
-            ReferenceTime(
-                            id=row[0],
-                            track_id=row[1],
-                            carclass_id=row[2],
-                            laptime=row[3],
-                            date_set=self.parse_date(row[4]),
-                            source=row[5]
-                        )
+            self._row_to_referencetime(row)
             for row in rows
         ]
 
@@ -204,14 +186,7 @@ class ReferenceTimeRepository:
             ).fetchall()
 
         return [
-            ReferenceTime(
-                            id=row[0],
-                            track_id=row[1],
-                            carclass_id=row[2],
-                            laptime=row[3],
-                            date_set=self.parse_date(row[4]),
-                            source=row[5]
-                        )
+            self._row_to_referencetime(row)
             for row in rows
         ]
 
@@ -219,7 +194,7 @@ class ReferenceTimeRepository:
     self,
     track_id: int,
     carclass_id: int
-) -> ReferenceTime | None:
+    ) -> ReferenceTime | None:
 
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
@@ -239,14 +214,7 @@ class ReferenceTimeRepository:
         if row is None:
             return None
 
-        return ReferenceTime(
-            id=row[0],
-            track_id=row[1],
-            carclass_id=row[2],
-            laptime=row[3],
-            date_set=self.parse_date(row[4]),
-            source=row[5]
-        )
+        return self._row_to_referencetime(row)
 
     def get_by_source(self, source: str) -> list[ReferenceTime]:
         with self.db.get_connection() as conn:
@@ -263,14 +231,7 @@ class ReferenceTimeRepository:
             ).fetchall()
 
         return [
-            ReferenceTime(
-                id=row[0],
-                track_id=row[1],
-                carclass_id=row[2],
-                laptime=row[3],
-                date_set=self.parse_date(row[4]),
-                source=row[5]
-            )
+            self._row_to_referencetime(row)
             for row in rows
         ]
 

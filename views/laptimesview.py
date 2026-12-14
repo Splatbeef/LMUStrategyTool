@@ -244,7 +244,7 @@ class LapTimesView(ft.Container):
         today = dt.date.today()
 
         laptime = LapTime(
-            id=id,
+            id=self.selected_laptime.id,
             track_id = track.id,
             car_id = car.id,
             laptime=time,
@@ -262,7 +262,7 @@ class LapTimesView(ft.Container):
 
         self.repo_times.update(laptime)
 
-        self.clear_form()
+        # self.clear_form()
         self.refresh_table()
         self.update()
         self.page.show_dialog(dialog)
@@ -290,7 +290,7 @@ class LapTimesView(ft.Container):
             content=ft.Text("Laptime added succesfully!")
         )
 
-        self.clear_form()
+        # self.clear_form()
         self.refresh_table()
         self.update()
         self.page.show_dialog(dialog)

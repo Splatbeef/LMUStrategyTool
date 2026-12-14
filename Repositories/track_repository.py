@@ -6,6 +6,13 @@ class TrackRepository:
     def __init__(self, db_service):
         self.db = db_service
 
+    def _row_to_track(self, row):
+        return Track(
+            id=row["id"],
+            name=row["name"],
+            layout=row["layout"]
+        )
+
     def add(self, track: Track) -> int:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
@@ -35,11 +42,7 @@ class TrackRepository:
             ).fetchall()
 
         return [
-            Track(
-                id=row[0],
-                name=row[1],
-                layout=row[2]
-            )
+            self._row_to_track(row)
             for row in rows
         ]
 
@@ -57,7 +60,7 @@ class TrackRepository:
                     (name,)
                 ).fetchall()
     
-            return [row[0] for row in rows]
+            return [row["layout"] for row in rows]
 
     def get_by_id(self, id: int) -> Track | None:
         with self.db.get_connection() as conn:
@@ -75,11 +78,7 @@ class TrackRepository:
         if row is None:
             return None
 
-        return Track(
-                id=row[0],
-                name=row[1],
-                layout=row[2]
-            )
+        return self._row_to_track(row)
 
     def update(self, track: Track) -> None:
         with self.db.get_connection() as conn:
@@ -159,11 +158,7 @@ class TrackRepository:
             ).fetchall()
 
         return [
-            Track(
-                id=row[0],
-                name=row[1],
-                layout=row[2]
-            )
+            self._row_to_track(row)
             for row in rows
         ]
 
@@ -181,8 +176,4 @@ class TrackRepository:
                 (name,layout)
             ).fetchone()
 
-        return Track(
-                id=row[0],
-                name=row[1],
-                layout=row[2]
-            )
+        return self._row_to_track(row)

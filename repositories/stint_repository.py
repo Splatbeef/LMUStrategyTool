@@ -4,6 +4,25 @@ class StintRepository:
     def __init__(self, db_service):
         self.db = db_service
 
+    def _row_to_stint(self, row) -> Stint:
+        return Stint(
+            id=row["id"], 
+            stint_number=row["stint_number"], 
+            plan_id=row["plan_id"], 
+            laps=row["laps"], 
+            start_lap=row["start_lap"], 
+            end_lap=row["end_lap"], 
+            fuel_per_lap=row["fuel_per_lap"], 
+            fuel_used=row["fuel_used"], 
+            ve_per_lap=row["ve_per_lap"], 
+            ve_used=row["ve_used"], 
+            stint_time=row["stint_time"], 
+            tire_change_id = row["tire_change_id"],
+            tire_change = None, 
+            fuel_ratio = row["fuel_ratio"], 
+            driver = row["driver"]
+        )
+
     def add(self, stint: Stint) -> int:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
@@ -113,23 +132,7 @@ class StintRepository:
             ).fetchall()
 
         return [
-            Stint(
-                id=row[0], 
-                stint_number=row[1], 
-                plan_id=row[2], 
-                laps=row[3], 
-                start_lap=row[4], 
-                end_lap=row[5], 
-                fuel_per_lap=row[6], 
-                fuel_used=row[7], 
-                ve_per_lap=row[8], 
-                ve_used=row[9], 
-                stint_time=row[10], 
-                tire_change_id = row[11],
-                tire_change = None, 
-                fuel_ratio = row[12], 
-                driver = row[13]
-            )
+            self._row_to_stint(row)
             for row in rows
         ]
 
@@ -149,23 +152,7 @@ class StintRepository:
         if row is None:
             return None
 
-        return Stint(
-                id=row[0], 
-                stint_number=row[1], 
-                plan_id=row[2], 
-                laps=row[3], 
-                start_lap=row[4], 
-                end_lap=row[5], 
-                fuel_per_lap=row[6], 
-                fuel_used=row[7], 
-                ve_per_lap=row[8], 
-                ve_used=row[9], 
-                stint_time=row[10], 
-                tire_change_id = row[11],
-                tire_change = None, 
-                fuel_ratio = row[12], 
-                driver = row[13]
-            )
+        return self._row_to_stint(row)
 
     def get_by_plan(self, plan_id: int) -> list[Stint] | None:
         with self.db.get_connection() as conn:
@@ -184,21 +171,7 @@ class StintRepository:
         if rows is None:
             return None
 
-        return [Stint(
-                id=row[0], 
-                stint_number=row[1], 
-                plan_id=row[2], 
-                laps=row[3], 
-                start_lap=row[4], 
-                end_lap=row[5], 
-                fuel_per_lap=row[6], 
-                fuel_used=row[7], 
-                ve_per_lap=row[8], 
-                ve_used=row[9], 
-                stint_time=row[10], 
-                tire_change_id = row[11],
-                tire_change = None, 
-                fuel_ratio = row[12], 
-                driver = row[13]
-            )
-            for row in rows]
+        return [
+            self._row_to_stint(row)
+            for row in rows
+        ]

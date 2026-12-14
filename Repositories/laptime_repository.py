@@ -7,6 +7,16 @@ class LapTimeRepository:
     def __init__(self, db_service):
         self.db = db_service
 
+    def _row_to_laptime(self, row) -> LapTime:
+        return LapTime(
+            id=row["id"],
+            track_id=row["track_id"],
+            car_id=row["car_id"],
+            laptime=row["laptime"],
+            date_set=dt.date.fromisoformat(row["date_set"]),
+            sessiontype=row["sessiontype"]
+        )
+
     def add(self, laptime: LapTime) -> int:
         with self.db.get_connection() as conn:
             cursor = conn.cursor()
@@ -36,14 +46,7 @@ class LapTimeRepository:
             ).fetchall()
 
         return [
-            LapTime(
-                id=row[0],
-                track_id=row[1],
-                car_id=row[2],
-                laptime=row[3],
-                date_set=dt.date.fromisoformat(row[4]),
-                sessiontype=row[5]
-            )
+            self._row_to_laptime(row)
             for row in rows
         ]
 
@@ -63,14 +66,7 @@ class LapTimeRepository:
         if row is None:
             return None
 
-        return LapTime(
-                        id=row[0],
-                        track_id=row[1],
-                        car_id=row[2],
-                        laptime=row[3],
-                        date_set=dt.date.fromisoformat(row[4]),
-                        sessiontype=row[5]
-                    )
+        return self._row_to_laptime(row)
 
     def update(self, laptime: LapTime) -> None:
         with self.db.get_connection() as conn:
@@ -149,14 +145,7 @@ class LapTimeRepository:
             ).fetchall()
 
         return [
-            LapTime(
-                id=row[0],
-                track_id=row[1],
-                car_id=row[2],
-                laptime=row[3],
-                date_set=dt.date.fromisoformat(row[4]),
-                sessiontype=row[5]
-            )
+            self._row_to_laptime(row)
             for row in rows
         ]
 
@@ -175,14 +164,7 @@ class LapTimeRepository:
             ).fetchall()
 
         return [
-            LapTime(
-                id=row[0],
-                track_id=row[1],
-                car_id=row[2],
-                laptime=row[3],
-                date_set=dt.date.fromisoformat(row[4]),
-                sessiontype=row[5]
-            )
+            self._row_to_laptime(row)
             for row in rows
         ]
 
@@ -201,14 +183,7 @@ class LapTimeRepository:
             ).fetchall()
 
         return [
-            LapTime(
-                id=row[0],
-                track_id=row[1],
-                car_id=row[2],
-                laptime=row[3],
-                date_set=dt.date.fromisoformat(row[4]),
-                sessiontype=row[5]
-            )
+            self._row_to_laptime(row)
             for row in rows
         ]
 
@@ -232,14 +207,7 @@ class LapTimeRepository:
             ).fetchall()
 
         return [
-            LapTime(
-                id=row[0],
-                track_id=row[1],
-                car_id=row[2],
-                laptime=row[3],
-                date_set=dt.date.fromisoformat(row[4]),
-                sessiontype=row[5]
-            )
+            self._row_to_laptime(row)
             for row in rows
         ]
 
@@ -263,14 +231,7 @@ class LapTimeRepository:
             ).fetchall()
 
         return [
-            LapTime(
-                id=row[0],
-                track_id=row[1],
-                car_id=row[2],
-                laptime=row[3],
-                date_set=dt.date.fromisoformat(row[4]),
-                sessiontype=row[5]
-            )
+            self._row_to_laptime(row)
             for row in rows
         ]
 
@@ -294,14 +255,7 @@ class LapTimeRepository:
             ).fetchall()
 
         return [
-            LapTime(
-                id=row[0],
-                track_id=row[1],
-                car_id=row[2],
-                laptime=row[3],
-                date_set=dt.date.fromisoformat(row[4]),
-                sessiontype=row[5]
-            )
+            self._row_to_laptime(row)
             for row in rows
         ]
 
@@ -310,32 +264,25 @@ class LapTimeRepository:
             track_id: int,
             car_id: int,
             sessiontype: str
-        ) -> LapTime | None:
-            with self.db.get_connection() as conn:
-                cursor = conn.cursor()
-    
-                row = cursor.execute(
-                    """
-                    SELECT id, track_id, car_id, laptime, date_set, sessiontype
-                    FROM laptimes
-                    WHERE track_id = ?
-                    AND car_id = ?
-                    AND sessiontype = ?
-                    ORDER BY laptime
-                    """,
-                    (track_id, car_id, sessiontype)
-                ).fetchone()
-            if row is None:
-                return None
-    
-            return LapTime(
-                    id=row[0],
-                    track_id=row[1],
-                    car_id=row[2],
-                    laptime=row[3],
-                    date_set=dt.date.fromisoformat(row[4]),
-                    sessiontype=row[5]
-                )
+    ) -> LapTime | None:
+        with self.db.get_connection() as conn:
+            cursor = conn.cursor()
+
+            row = cursor.execute(
+                """
+                SELECT id, track_id, car_id, laptime, date_set, sessiontype
+                FROM laptimes
+                WHERE track_id = ?
+                AND car_id = ?
+                AND sessiontype = ?
+                ORDER BY laptime
+                """,
+                (track_id, car_id, sessiontype)
+            ).fetchone()
+        if row is None:
+            return None
+
+        return self._row_to_laptime(row)
 
     def get_best_lap(
         self,
@@ -361,11 +308,4 @@ class LapTimeRepository:
         if row is None:
             return None
 
-        return LapTime(
-            id=row[0],
-            track_id=row[1],
-            car_id=row[2],
-            laptime=row[3],
-            date_set=dt.date.fromisoformat(row[4]),
-            sessiontype=row[5]
-        )
+        return self._row_to_laptime(row)
